@@ -31,3 +31,11 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
   if (error) console.error("Erreur Supabase (getProductBySlug) :", error.message);
   return (data as Product | null) ?? undefined;
 }
+
+export async function getProductById(id: number): Promise<Product | undefined> {
+  if (!Number.isInteger(id) || id <= 0 || !hasSupabaseConfig) return undefined;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("products").select(COLUMNS).eq("id", id).maybeSingle();
+  if (error) console.error("Erreur Supabase (getProductById) :", error.message);
+  return (data as Product | null) ?? undefined;
+}
