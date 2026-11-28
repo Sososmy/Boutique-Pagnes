@@ -4,10 +4,17 @@ import { MessageCircle } from "lucide-react";
 import { whatsappNumber } from "@/data/products";
 import "./globals.css";
 import Header from "@/components/Header";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/site";
+
+const description = "Wax, bazin et pagnes de marque au Bénin. Découvrez notre sélection et commandez facilement sur WhatsApp.";
 
 export const metadata: Metadata = {
- title: "Boutique de pagnes | Sélection premium au Bénin",
- description: "Découvrez notre sélection de pagnes et commandez facilement sur WhatsApp.",
+ metadataBase: new URL(siteUrl),
+ title: { default: "Boutique de pagnes | Sélection premium au Bénin", template: `%s | ${siteName}` },
+ description,
+ alternates: { canonical: "/" },
+ openGraph: { type: "website", locale: "fr_FR", siteName, url: "/", title: "Boutique de pagnes | Sélection premium au Bénin", description, images: [defaultOgImage] },
+ twitter: { card: "summary_large_image" },
  verification: { google: "d6IG1sVTLbmB0jsu6qz0hmp14s5d_XRtqcd-sCWgpJw" },
 };
 

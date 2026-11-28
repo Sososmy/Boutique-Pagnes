@@ -1,5 +1,14 @@
 import CatalogueClient from "@/components/CatalogueClient";
+import type { Metadata } from "next";
 import { getProducts } from "@/lib/products";
+import { defaultOgImage } from "@/lib/site";
+
+export const metadata: Metadata = {
+ title: "Catalogue",
+ description: "Tous nos pagnes wax, bazin et de marque avec prix et disponibilité. Commandez en un clic sur WhatsApp.",
+ alternates: { canonical: "/catalogue" },
+ openGraph: { url: "/catalogue", title: "Catalogue des pagnes", images: [defaultOgImage] },
+};
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
