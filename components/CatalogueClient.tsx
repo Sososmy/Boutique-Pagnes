@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import type { Product } from "@/data/products";
 import ProductCard from "./ProductCard";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 // "Wax hollandais" -> "Wax" : regroupe les variantes d'un même type.
 const family = (type: string) => type.trim().split(/\s+/)[0] || type;
@@ -12,11 +12,10 @@ export default function CatalogueClient({products,initialType="",initialBrand=""
  const brands=useMemo(()=>Array.from(new Set(products.map(p=>p.brand))),[products]);
  const types=useMemo(()=>Array.from(new Set(products.map(p=>family(p.type)))),[products]);
 
- // Les liens de l'accueil (?type=Wax, ?marque=Vlisco) pré-remplissent les filtres.
  const [q,setQ]=useState("");
  const [type,setType]=useState(()=>types.find(t=>same(t,initialType))??"Tous");
  const [brand,setBrand]=useState(()=>brands.find(b=>same(b,initialBrand))??"Toutes");
- const [availability,setAvailability]=useState("Tous");
+ const [onlyAvailable,setOnlyAvailable]=useState(false);
 
  const filtered=useMemo(()=>{
   const query=q.trim().toLowerCase();
@@ -24,23 +23,46 @@ export default function CatalogueClient({products,initialType="",initialBrand=""
    `${p.name} ${p.brand} ${p.type} ${p.reference}`.toLowerCase().includes(query) &&
    (type==="Tous"||same(family(p.type),type)) &&
    (brand==="Toutes"||p.brand===brand) &&
-   (availability==="Tous"||(availability==="Disponible"?p.available:!p.available))
+   (!onlyAvailable||p.available)
   );
- },[q,type,brand,availability,products]);
+ },[q,type,brand,onlyAvailable,products]);
 
- const active=q||type!=="Tous"||brand!=="Toutes"||availability!=="Tous";
- function reset(){setQ("");setType("Tous");setBrand("Toutes");setAvailability("Tous")}
- const selectClass="rounded-[1.2rem] border border-black/10 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#9b4d2c]/50";
+ const active=q||type!=="Tous"||brand!=="Toutes"||onlyAvailable;
+ function reset(){setQ("");setType("Tous");setBrand("Toutes");setOnlyAvailable(false)}
+ const chip=(on:boolean)=>`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${on?"border-cloth bg-cloth text-white":"border-line hover:border-cloth"}`;
 
  return <>
-  <div className="catalogue-tools soft-card grid gap-3 rounded-[1.5rem] p-3 md:grid-cols-[1fr_160px_170px_150px_auto] md:items-center">
-   <label className="flex items-center gap-3 rounded-[1.2rem] border border-black/10 bg-white px-4 transition focus-within:border-[#9b4d2c]/50 focus-within:ring-4 focus-within:ring-[#9b4d2c]/5"><Search size={17} className="text-[#8a7f76]"/><input value={q} onChange={e=>setQ(e.target.value)} className="w-full bg-transparent py-3.5 text-sm outline-none" placeholder="Nom, marque ou référence..." aria-label="Rechercher un pagne"/></label>
-   <select value={type} onChange={e=>setType(e.target.value)} className={selectClass} aria-label="Filtrer par type"><option value="Tous">Tous les types</option>{types.map(t=><option key={t} value={t}>{t}</option>)}</select>
-   <select value={brand} onChange={e=>setBrand(e.target.value)} className={selectClass} aria-label="Filtrer par marque"><option value="Toutes">Toutes les marques</option>{brands.map(b=><option key={b} value={b}>{b}</option>)}</select>
-   <select value={availability} onChange={e=>setAvailability(e.target.value)} className={selectClass} aria-label="Filtrer par disponibilité"><option value="Tous">Tous</option><option>Disponible</option><option>Épuisé</option></select>
-   {active?<button onClick={reset} className="inline-flex items-center justify-center gap-2 rounded-[1.1rem] px-3 py-3 text-xs font-bold text-[#8d4a31] transition hover:bg-[#f3e4da]"><X size={15}/> Effacer</button>:<span className="hidden px-3 text-[#8a7f76] md:block"><SlidersHorizontal size={18}/></span>}
+  <div className="flex flex-col gap-4 border-y border-line py-5">
+   <div className="flex flex-col gap-3 md:flex-row md:items-center">
+    <label className="flex flex-1 items-center gap-3 rounded-full border border-line px-4 focus-within:border-cloth">
+     <Search size={18} className="text-muted" aria-hidden="true"/>
+     <input value={q} onChange={e=>setQ(e.target.value)} className="w-full bg-transparent py-3 outline-none" placeholder="Nom, marque ou référence (ex. PG-002)" aria-label="Rechercher un pagne"/>
+    </label>
+    <select value={brand} onChange={e=>setBrand(e.target.value)} className="rounded-full border border-line bg-white px-4 py-3 outline-none focus:border-cloth md:w-56" aria-label="Filtrer par marque">
+     <option value="Toutes">Toutes les marques</option>{brands.map(b=><option key={b} value={b}>{b}</option>)}
+    </select>
+   </div>
+   <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par tissu">
+    <button onClick={()=>setType("Tous")} aria-pressed={type==="Tous"} className={chip(type==="Tous")}>Tous les tissus</button>
+    {types.map(t=><button key={t} onClick={()=>setType(t)} aria-pressed={type===t} className={chip(type===t)}>{t}</button>)}
+    <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
+     <input type="checkbox" checked={onlyAvailable} onChange={e=>setOnlyAvailable(e.target.checked)} className="size-4 accent-[var(--color-cloth)]"/>
+     Seulement les modèles disponibles
+    </label>
+   </div>
   </div>
-  <div className="my-7 flex items-center justify-between"><p className="text-sm text-[#756960]"><b className="text-[#17120e]">{filtered.length}</b> modèle{filtered.length>1?'s':''} dans la sélection</p><p className="hidden text-xs text-[#94887f] sm:block">Sélectionnez un pagne pour voir tous les détails</p></div>
-  {filtered.length?<div className="grid gap-x-5 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(p=><ProductCard key={p.slug} product={p}/>)}</div>:<div className="rounded-[2rem] border border-dashed border-black/15 bg-white/45 px-6 py-20 text-center"><p className="display-font text-2xl font-bold">{products.length?"Aucun pagne trouvé":"Le catalogue est en cours de mise à jour"}</p><p className="mt-2 text-sm text-[#7b7067]">{products.length?"Essayez une autre recherche ou réinitialisez les filtres.":"Écrivez-nous sur WhatsApp pour connaître les modèles disponibles."}</p>{products.length>0&&<button onClick={reset} className="mt-5 rounded-full bg-[#17120e] px-5 py-2.5 text-xs font-bold text-white">Réinitialiser</button>}</div>}
+
+  <div className="my-6 flex items-center justify-between gap-4">
+   <p className="text-muted" aria-live="polite"><b className="text-ink">{filtered.length}</b> modèle{filtered.length>1?"s":""}</p>
+   {active&&<button onClick={reset} className="inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-tag decoration-2 underline-offset-4"><X size={15} aria-hidden="true"/>Effacer les filtres</button>}
+  </div>
+
+  {filtered.length
+   ? <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((p,i)=><ProductCard key={p.slug} product={p} priority={i<3}/>)}</div>
+   : <div className="border border-dashed border-line px-6 py-16 text-center">
+      <p className="text-xl font-bold">{products.length?"Aucun pagne ne correspond à ces filtres":"Le catalogue est en cours de mise à jour"}</p>
+      <p className="mt-2 text-muted">{products.length?"Essayez une autre recherche, ou demandez-nous sur WhatsApp : certains modèles ne sont pas encore en ligne.":"Écrivez-nous sur WhatsApp pour connaître les modèles disponibles."}</p>
+      {products.length>0&&<button onClick={reset} className="mt-5 rounded-full bg-cloth px-5 py-2.5 text-sm font-bold text-white">Effacer les filtres</button>}
+     </div>}
  </>
 }

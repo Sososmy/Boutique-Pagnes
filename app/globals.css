@@ -1,126 +1,120 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
 
-:root {
-  --background: #f7f1e8;
-  --surface: #fffdf9;
-  --foreground: #17120e;
-  --muted: #746a60;
-  --line: rgba(31, 23, 17, .12);
-  --accent: #9b4d2c;
-  --accent-dark: #642d19;
-  --green: #1f6a45;
+/*
+  Direction : l'étal de pagnes.
+  Indigo de teinture, papier blanc, jaune des étiquettes de prix, rouge tampon.
+  Élément signature : la lisière (bande imprimée en bord de tissu).
+*/
+@theme {
+  --color-ink: #151833;
+  --color-cloth: #1c2566;
+  --color-cloth-deep: #121a4d;
+  --color-stall: #eceef2;
+  --color-tag: #f5b800;
+  --color-wa: #0f7a5a;
+  --color-wa-dark: #0b5f46;
+  --color-stamp: #c4372b;
+  --color-muted: #585d77;
+  --color-line: #d6d9e1;
+
+  --font-sans: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background:
-    radial-gradient(circle at 0% 0%, rgba(155,77,44,.08), transparent 32rem),
-    var(--background);
-  color: var(--foreground);
-  font-family: "Aptos", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-/* Dans @layer base pour que les classes Tailwind (text-white…) restent prioritaires. */
 @layer base {
-  button, input, select { font: inherit; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-stretch: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input, select, textarea { font: inherit; }
   a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--color-tag); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid var(--color-tag); outline-offset: 2px; }
 }
-::selection { background: #d8b59f; color: #2f180f; }
 
-.display-font { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-.text-balance { text-wrap: balance; }
+/* Titres larges, comme un nom de marque tamponné sur le tissu. */
+.wide { font-stretch: 125%; letter-spacing: -.01em; }
+.narrow { font-stretch: 75%; }
 
-.nav-link { position: relative; padding-block: .7rem; transition: color .2s ease; }
-.nav-link::after { content:""; position:absolute; inset:auto 0 0; height:2px; border-radius:999px; background:var(--accent); transform:scaleX(0); transition:transform .2s ease; }
-.nav-link:hover { color:var(--accent); }
-.nav-link:hover::after { transform:scaleX(1); }
-.whatsapp-cta { position:relative; isolation:isolate; }
-#boutique a[target="_blank"] {
-  color: #5a2413 !important;
-  background: #fff7ed !important;
-  border: 2px solid #f1c66e;
-  box-shadow: 0 12px 28px rgba(74, 31, 18, .22);
+/* ---- Lisière ---------------------------------------------------------- */
+.selvage {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--color-cloth);
+  color: #fff;
+  font-stretch: 75%;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .04em;
+  line-height: 1;
+  user-select: none;
 }
-#boutique a[target="_blank"] svg,
-#boutique a[target="_blank"] span {
-  color: currentColor !important;
-}
-#boutique a[target="_blank"]:hover {
-  color: #35150b !important;
-  background: #f8d999 !important;
-  border-color: #f8d999;
-}
-.whatsapp-cta::after { content:""; position:absolute; inset:-4px; z-index:-1; border:1px solid rgba(32,169,90,.35); border-radius:999px; opacity:0; transform:scale(.96); transition:.25s ease; }
-.whatsapp-cta:hover::after { opacity:1; transform:scale(1); }
-.floating-whatsapp { display:none; position:fixed; right:1rem; bottom:1rem; z-index:60; width:3.6rem; height:3.6rem; place-items:center; border-radius:50%; color:white; background:#20a95a; box-shadow:0 14px 35px rgba(22,138,72,.4); border:3px solid rgba(255,255,255,.9); }
-.mobile-menu { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .28s ease,opacity .2s ease; }
-.mobile-menu>nav { overflow:hidden; }
-.mobile-menu.is-open { grid-template-rows:1fr; opacity:1; }
-.mobile-menu a { display:flex; align-items:center; justify-content:space-between; padding:1rem .5rem; border-bottom:1px solid rgba(31,23,17,.08); }
-.live-badge i { width:.45rem; height:.45rem; border-radius:50%; background:#52e38b; box-shadow:0 0 0 0 rgba(82,227,139,.6); animation:statusPulse 2s infinite; }
-.explore-cta { position:relative; overflow:hidden; }
-.explore-cta::after { content:""; position:absolute; inset:0; transform:translateX(-120%) skewX(-20deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent); transition:transform .6s ease; }
-.explore-cta:hover::after { transform:translateX(120%) skewX(-20deg); }
-@keyframes statusPulse { 70% { box-shadow:0 0 0 8px rgba(82,227,139,0); } 100% { box-shadow:0 0 0 0 rgba(82,227,139,0); } }
-
-.grain { position: relative; isolation: isolate; }
-.grain::after {
+.selvage-track { display: inline-flex; gap: 1.75rem; padding-block: .55rem; }
+.selvage-item { display: inline-flex; align-items: center; gap: 1.75rem; }
+.selvage-item::after {
   content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  opacity: .12;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-  mix-blend-mode: soft-light;
+  width: 7px; height: 7px;
+  background: var(--color-tag);
+  transform: rotate(45deg);
 }
-
-.textile-pattern {
-  background:
-    radial-gradient(circle at 15% 20%, #f1c66e 0 6%, transparent 6.4%),
-    radial-gradient(circle at 78% 28%, #d96943 0 9%, transparent 9.4%),
-    radial-gradient(circle at 35% 78%, #e7b64e 0 10%, transparent 10.4%),
-    repeating-linear-gradient(45deg, transparent 0 24px, rgba(255,255,255,.14) 24px 27px),
-    linear-gradient(135deg,#431914 0%,#7b2c21 40%,#214f3b 72%,#17281f 100%);
+/* Version verticale, le long d'une photo de pagne. */
+.selvage-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  width: 1.85rem;
+  display: flex;
+  align-items: center;
 }
+.selvage-vertical .selvage-track { padding-block: 0; padding-inline: .45rem; gap: 1.25rem; }
+.selvage-vertical .selvage-item { gap: 1.25rem; }
 
-.soft-card {
-  border: 1px solid var(--line);
-  background: rgba(255,253,249,.78);
-  box-shadow: 0 18px 60px rgba(50, 31, 19, .06);
-  backdrop-filter: blur(10px);
+/* ---- Étiquette de prix (carton perforé) -------------------------------- */
+.price-tag {
+  position: relative;
+  display: inline-block;
+  background: var(--color-tag);
+  color: var(--color-ink);
+  font-weight: 800;
+  font-stretch: 110%;
+  padding: .45rem .75rem .45rem 1.35rem;
+  border-radius: 2px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
 }
-
-.product-image { overflow: hidden; }
-.product-image::after {
+.price-tag::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(15,10,7,.17), transparent 38%);
-  opacity: .5;
-  transition: opacity .35s ease;
+  left: 9px; top: 50%;
+  width: 6px; height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #fff;
 }
-.group:hover .product-image::after { opacity: .2; }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ---- Tampon « Vendu » ------------------------------------------------- */
+.sold-stamp {
+  border: 3px solid var(--color-stamp);
+  color: var(--color-stamp);
+  background: rgba(255,255,255,.88);
+  font-weight: 900;
+  font-stretch: 125%;
+  padding: .3rem .8rem;
+  transform: rotate(-8deg);
 }
-.animate-fade-up { animation: fadeUp .7s ease-out both; }
-.animate-delay-1 { animation-delay: .08s; }
-.animate-delay-2 { animation-delay: .16s; }
+
+/* ---- Rouleaux de tissu de l'accueil ----------------------------------- */
+.bolts { scrollbar-width: none; }
+.bolts::-webkit-scrollbar { display: none; }
+
+/* Menu mobile */
+.mobile-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.mobile-menu > nav { overflow: hidden; }
+.mobile-menu.is-open { grid-template-rows: 1fr; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-@media (max-width: 640px) {
-  .floating-whatsapp { display:grid; }
-  .hero-copy { min-height:auto; border-radius:1.5rem; padding-top:2.3rem; padding-bottom:2.3rem; }
-  .hero-visual { border-radius:1.5rem; }
-  .hero-visual .absolute.bottom-6 { left:1rem; right:1rem; bottom:1rem; padding:1.15rem; }
-  .hero-visual .absolute.bottom-6 .display-font { font-size:1.55rem; line-height:1.05; }
 }

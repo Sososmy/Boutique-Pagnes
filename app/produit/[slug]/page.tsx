@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { formatPrice, whatsappNumber } from "@/data/products";
-import { getProductBySlug } from "@/lib/products";
+import { formatPrice, whatsappLink } from "@/data/products";
+import { getProductBySlug, getProducts } from "@/lib/products";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/site";
 import ProductImage from "@/components/ProductImage";
-import { ArrowLeft, Check, MessageCircle, ShieldCheck } from "lucide-react";
+import ProductCard from "@/components/ProductCard";
+import Selvage from "@/components/Selvage";
+import { ArrowLeft, MessageCircle } from "lucide-react";
 
 type Params = Promise<{ slug: string }>;
 
@@ -27,7 +29,9 @@ export async function generateMetadata({params}:{params:Params}):Promise<Metadat
 
 export default async function ProductPage({params}:{params:Params}){
  const {slug}=await params; const p=await getProductBySlug(slug); if(!p) notFound();
- const msg=encodeURIComponent(`Bonjour 👋\n\nJe suis intéressé(e) par ce pagne :\nRéférence : ${p.reference}\nNom : ${p.name}\nPrix : ${formatPrice(p.price)}\nLien : ${siteUrl}/produit/${p.slug}\n\nEst-il toujours disponible ?`);
+ const msg=`Bonjour, je voudrais réserver ce pagne :\nRéférence : ${p.reference}\nNom : ${p.name}\nPrix : ${formatPrice(p.price)}\nLien : ${siteUrl}/produit/${p.slug}\n\nEst-il toujours disponible ?`;
+ const family=(t:string)=>t.trim().split(/\s+/)[0];
+ const others=(await getProducts()).filter(o=>o.slug!==p.slug&&family(o.type)===family(p.type)).slice(0,3);
 
  // Données structurées : Google peut afficher le prix et la disponibilité dans ses résultats.
  const jsonLd={
@@ -40,12 +44,47 @@ export default async function ProductPage({params}:{params:Params}){
    seller:{"@type":"Organization",name:siteName}},
  };
 
- return <main className="mx-auto max-w-7xl px-5 py-9 lg:px-8 lg:py-14">
+ return <main className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8 lg:pt-10">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,"\\u003c")}}/>
-  <Link href="/catalogue" className="inline-flex items-center gap-2 text-xs font-bold text-[#776b61] transition hover:text-[#17120e]"><ArrowLeft size={15}/> Retour au catalogue</Link>
-  <div className="mt-7 grid gap-10 lg:grid-cols-[1.06fr_.94fr] lg:gap-16">
-   <div className="grain relative min-h-[520px] overflow-hidden rounded-[2rem] bg-[#e8dfd4] shadow-[0_25px_80px_rgba(48,29,18,.12)] lg:min-h-[690px]"><ProductImage image={p.image} alt={`Pagne ${p.name} — ${p.brand}, ${p.type}`} sizes="(min-width:1024px) 55vw, 100vw" priority/><div className="absolute left-5 top-5 z-10"><span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold backdrop-blur-md ${p.available?'border-white/40 bg-white/85 text-[#236646]':'border-white/20 bg-[#17120e]/85 text-white'}`}><span className={`size-1.5 rounded-full ${p.available?'bg-emerald-500':'bg-neutral-400'}`}/>{p.available?'Disponible':'Épuisé'}</span></div></div>
-   <div className="flex flex-col justify-center lg:py-10"><p className="text-[10px] font-bold uppercase tracking-[.26em] text-[#9b4d2c]">{p.brand} · {p.reference}</p><h1 className="display-font mt-4 text-5xl font-bold leading-[.96] tracking-[-.05em] sm:text-6xl">{p.name}</h1><p className="mt-5 text-sm text-[#81746b]">{p.type}</p><p className="display-font mt-6 text-3xl font-bold text-[#6e311f]">{formatPrice(p.price)}</p><div className="my-8 h-px bg-black/10"/><p className="max-w-xl text-sm leading-7 text-[#6e645c]">{p.description}</p><div className="mt-7 space-y-3 text-sm"><p className="flex items-center gap-3"><span className="grid size-7 place-items-center rounded-full bg-[#e7efe9] text-[#236646]"><Check size={14}/></span>Référence communiquée automatiquement sur WhatsApp</p><p className="flex items-center gap-3"><span className="grid size-7 place-items-center rounded-full bg-[#f0e6dd] text-[#8b4a31]"><ShieldCheck size={14}/></span>Produit proposé par notre boutique physique</p></div>{p.available?<a target="_blank" rel="noreferrer" href={`https://wa.me/${whatsappNumber}?text=${msg}`} className="mt-9 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1d6b47] px-6 py-4 text-sm font-bold text-white shadow-[0_12px_30px_rgba(29,107,71,.18)] transition hover:-translate-y-0.5 hover:bg-[#185b3d] sm:w-fit"><MessageCircle size={19}/> Commander sur WhatsApp</a>:<p className="mt-9 rounded-2xl bg-black/5 p-4 text-sm font-bold text-[#756b63]">Ce modèle est actuellement épuisé.</p>}</div>
+  <Link href="/catalogue" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} aria-hidden="true"/>Catalogue</Link>
+
+  <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-14">
+   {/* Le tissu, avec sa lisière imprimée au nom de la marque */}
+   <div className="relative flex overflow-hidden rounded-[3px] bg-stall">
+    <Selvage vertical items={[p.brand, p.reference]} className="relative z-10 shrink-0"/>
+    <div className="relative aspect-[4/5] flex-1 lg:aspect-auto lg:min-h-[640px]">
+     <ProductImage image={p.image} alt={`Pagne ${p.name}, ${p.brand}, ${p.type}`} sizes="(min-width:1024px) 55vw, 100vw" priority/>
+     {!p.available&&<span className="absolute inset-0 z-10 grid place-items-center bg-white/35"><span className="sold-stamp text-3xl">Vendu</span></span>}
+    </div>
+   </div>
+
+   <div className="lg:pt-4">
+    <p className="font-semibold text-muted">{p.brand}, {p.type.toLowerCase()}</p>
+    <h1 className="wide mt-2 text-4xl font-[850] leading-[1.05] text-cloth sm:text-5xl">{p.name}</h1>
+    <div className="mt-6 flex flex-wrap items-center gap-4">
+     <span className="price-tag text-2xl">{formatPrice(p.price)}</span>
+     <span className={`inline-flex items-center gap-2 font-semibold ${p.available?"text-wa":"text-stamp"}`}><span className={`size-2.5 rounded-full ${p.available?"bg-wa":"bg-stamp"}`}/>{p.available?"En stock":"Vendu, plus disponible"}</span>
+    </div>
+    {p.description&&<p className="mt-7 max-w-[60ch] text-lg leading-8 text-ink/85">{p.description}</p>}
+
+    <dl className="mt-8 grid max-w-md grid-cols-[auto_1fr] gap-x-8 gap-y-2.5 border-y border-line py-5 text-[15px]">
+     <dt className="text-muted">Référence</dt><dd className="font-semibold">{p.reference}</dd>
+     <dt className="text-muted">Marque</dt><dd className="font-semibold">{p.brand}</dd>
+     <dt className="text-muted">Tissu</dt><dd className="font-semibold">{p.type}</dd>
+    </dl>
+
+    {p.available
+     ? <>
+       <a target="_blank" rel="noreferrer" href={whatsappLink(msg)} className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-wa px-7 py-4 text-lg font-bold text-white transition-colors hover:bg-wa-dark sm:w-auto"><MessageCircle size={20} aria-hidden="true"/>Réserver sur WhatsApp</a>
+       <p className="mt-3 max-w-md text-sm leading-6 text-muted">Le message est déjà rempli avec la référence et le prix. Nous vous répondons pour confirmer et organiser le retrait ou la livraison.</p>
+      </>
+     : <a target="_blank" rel="noreferrer" href={whatsappLink(`Bonjour, le pagne ${p.name} (${p.reference}) va-t-il revenir en stock ?`)} className="mt-8 inline-flex items-center gap-2.5 rounded-full border-2 border-cloth px-6 py-3.5 font-bold text-cloth transition-colors hover:bg-cloth hover:text-white"><MessageCircle size={18} aria-hidden="true"/>Demander s&apos;il revient en stock</a>}
+   </div>
   </div>
+
+  {others.length>0&&<section className="mt-20">
+   <h2 className="wide text-2xl font-[850] text-cloth sm:text-3xl">Autres pagnes en {family(p.type).toLowerCase()}</h2>
+   <div className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{others.map(o=><ProductCard key={o.slug} product={o}/>)}</div>
+  </section>}
  </main>
 }

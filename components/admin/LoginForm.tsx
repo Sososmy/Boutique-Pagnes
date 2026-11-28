@@ -24,9 +24,9 @@ export default function LoginForm() {
   }
 
   return <form onSubmit={submit} className="mt-6 space-y-4">
-    <input className="w-full rounded-2xl border border-neutral-300 px-4 py-3" type="email" placeholder="E-mail admin" value={email} onChange={e=>setEmail(e.target.value)} required />
-    <input className="w-full rounded-2xl border border-neutral-300 px-4 py-3" type="password" placeholder="Mot de passe" value={password} onChange={e=>setPassword(e.target.value)} required />
+    <input className="w-full rounded-[4px] border border-neutral-300 px-4 py-3" type="email" placeholder="E-mail admin" value={email} onChange={e=>setEmail(e.target.value)} required />
+    <input className="w-full rounded-[4px] border border-neutral-300 px-4 py-3" type="password" placeholder="Mot de passe" value={password} onChange={e=>setPassword(e.target.value)} required />
     {message && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{message}</p>}
-    <button disabled={loading} className="w-full rounded-2xl bg-[#24180f] px-5 py-3 font-bold text-white disabled:opacity-60">{loading ? "Connexion…" : "Se connecter"}</button>
+    <button disabled={loading} className="w-full rounded-[4px] bg-cloth px-5 py-3 font-bold text-white disabled:opacity-60">{loading ? "Connexion…" : "Se connecter"}</button>
   </form>
 }

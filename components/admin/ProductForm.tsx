@@ -83,7 +83,7 @@ export default function ProductForm({product}:{product?:Product}) {
     }
   }
 
-  const field = "w-full rounded-2xl border border-neutral-300 px-4 py-3";
+  const field = "w-full rounded-[4px] border border-neutral-300 px-4 py-3";
   return <form onSubmit={submit} className="mt-8 grid gap-5">
     <label>Référence <span className="text-xs font-normal text-neutral-500">(facultatif)</span><input name="reference" defaultValue={product?.reference} className={`${field} mt-2`} placeholder="Ex. WAX-007 — générée automatiquement si vide" /></label>
     <label>Nom du pagne <span className="text-red-600">*</span><input name="name" defaultValue={product?.name} className={`${field} mt-2`} placeholder="Wax Soleil" required /></label>
@@ -96,14 +96,14 @@ export default function ProductForm({product}:{product?:Product}) {
       </label>
       <span className="mt-1 block text-xs text-neutral-500">JPG, PNG ou WebP · 5 Mo maximum</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {preview && <img src={preview} alt="Aperçu de la photo" className="mt-3 h-40 w-32 rounded-2xl object-cover shadow" />}
+      {preview && <img src={preview} alt="Aperçu de la photo" className="mt-3 h-40 w-32 rounded-[4px] object-cover shadow" />}
     </div>
     <label>Description <span className="text-xs font-normal text-neutral-500">(facultatif)</span><textarea name="description" defaultValue={product?.description} className={`${field} mt-2 min-h-32`} placeholder="Décris brièvement le pagne…" /></label>
-    <label className="flex items-center gap-3 rounded-2xl border border-neutral-300 bg-white px-4 py-3"><input name="available" type="checkbox" defaultChecked={product?.available ?? true} className="size-5 accent-amber-900" /> Disponible à la vente</label>
+    <label className="flex items-center gap-3 rounded-[4px] border border-neutral-300 bg-white px-4 py-3"><input name="available" type="checkbox" defaultChecked={product?.available ?? true} className="size-5 accent-[var(--color-cloth)]" /> Disponible à la vente</label>
     {message && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{message}</p>}
     <div className="flex flex-wrap gap-3">
-      <button disabled={loading} className="rounded-2xl bg-amber-900 px-5 py-3 font-bold text-white disabled:opacity-60">{loading ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Publier le pagne"}</button>
-      <button type="button" onClick={()=>router.push("/admin/produits")} className="rounded-2xl border border-neutral-300 px-5 py-3 font-bold">Annuler</button>
+      <button disabled={loading} className="rounded-[4px] bg-cloth px-5 py-3 font-bold text-white disabled:opacity-60">{loading ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Publier le pagne"}</button>
+      <button type="button" onClick={()=>router.push("/admin/produits")} className="rounded-[4px] border border-neutral-300 px-5 py-3 font-bold">Annuler</button>
     </div>
   </form>
 }

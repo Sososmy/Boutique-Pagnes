@@ -11,8 +11,8 @@ export default async function EditProductPage({params}:{params:Promise<{id:strin
  if(!product) notFound();
  return <main className="mx-auto max-w-2xl px-5 py-16">
   <Link href="/admin/produits" className="text-sm font-bold text-neutral-500">← Retour aux produits</Link>
-  <p className="mt-6 text-sm font-bold uppercase tracking-[.2em] text-amber-800">Administration</p>
-  <h1 className="mt-2 text-4xl font-black">Modifier « {product.name} »</h1>
+  <p className="mt-6 text-sm font-semibold text-muted">Administration</p>
+  <h1 className="mt-2 wide text-4xl font-[850] text-cloth">Modifier « {product.name} »</h1>
   <p className="mt-2 text-sm text-neutral-500">Le lien du produit (/produit/{product.slug}) reste le même après modification.</p>
   <ProductForm product={product}/>
  </main>
